@@ -9,7 +9,8 @@ require("dotenv").config();
 const authRoutes = require("./routes/authRoutes");
 const wardrobeRoutes = require("./routes/wardrobeRoutes");
 const clothingRoutes = require("./routes/clothingRoutes");
-
+const recommendationRoutes = require("./routes/recommendationRoutes");
+const savedLookRoutes = require("./routes/savedLookRoutes");
 // Initialize Express
 const app = express();
 
@@ -29,7 +30,9 @@ app.use(express.urlencoded({ extended: true }));
 app.use("/api/auth", authRoutes);
 app.use("/api/wardrobe", wardrobeRoutes);
 app.use("/api/clothes", clothingRoutes);
+app.use("/api/recommendations", recommendationRoutes);
 
+app.use("/api/saved-looks", savedLookRoutes);
 // Home route
 app.get("/", (req, res) => {
     void req;

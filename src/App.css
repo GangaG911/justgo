@@ -782,11 +782,105 @@ body {
     width: 100%;
     max-width: 450px;
     padding: 13px 16px;
-    border: 1px solid #e5dfd4;
+    border: 1px solid #ae9d7d;
     border-radius: 10px;
-    background: white;
+    background: rgb(211, 192, 165);
     outline: none;
     font: inherit;
+    text-emphasis-color: var(--bg-sidebar);
+}
+
+
+/* =====================================
+   WARDROBE VISIBILITY IMPROVEMENTS
+===================================== */
+
+
+/* Collection label */
+
+.wardrobe-header .gold-label {
+    display: inline-block;
+    color: #98733d !important;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    opacity: 1;
+    margin-bottom: 12px;
+}
+
+
+/* Wardrobe heading */
+
+.wardrobe-header h1 {
+    color: #202020 !important;
+    font-size: 38px;
+    font-weight: 700;
+}
+
+
+/* Description */
+
+.wardrobe-header p {
+    color: #555555 !important;
+    font-size: 15px;
+}
+
+
+/* Search container */
+
+.wardrobe-search {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    width: 100%;
+    max-width: 520px;
+    min-height: 52px;
+    padding: 0 17px;
+    border: 1.5px solid #c9b995;
+    border-radius: 12px;
+    background: #ffffff;
+    color: #98733d;
+    box-shadow: 0 3px 10px rgba(40, 30, 15, 0.04);
+}
+
+
+/* Search icon */
+
+.wardrobe-search svg {
+    width: 21px;
+    height: 21px;
+    flex-shrink: 0;
+    color: #98733d;
+    stroke-width: 2.2;
+}
+
+
+/* Search input */
+
+.wardrobe-search input {
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+    padding: 14px 0;
+    border: none !important;
+    outline: none !important;
+    background: transparent;
+    color: #252526 !important;
+    font-size: 14px;
+    box-shadow: none !important;
+}
+
+.wardrobe-search input::placeholder {
+    color: #888888 !important;
+    opacity: 1;
+}
+
+
+/* Search focus */
+
+.wardrobe-search:focus-within {
+    border-color: #98733d;
+    box-shadow: 0 0 0 3px rgba(152, 115, 61, 0.13);
 }
 
 .wardrobe-search:focus {
@@ -1139,84 +1233,150 @@ body {
    PROFILE PAGE
 ===================================== */
 
+
+/* =====================================
+   PROFILE PAGE - PREMIUM DESIGN
+===================================== */
+
 .profile-page {
     max-width: 1000px;
     margin: 0 auto;
 }
 
-.profile-page h1 {
-    font-family: 'Playfair Display', serif;
-    font-size: 34px;
-    margin-bottom: 10px;
+.profile-page-header {
+    margin-bottom: 30px;
 }
 
-.profile-page>p {
-    color: #858585;
-    margin-bottom: 28px;
+.profile-page-header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 36px;
+    margin: 0 0 8px;
+    color: #242424;
+}
+
+.profile-page-header p {
+    color: #666;
+    font-size: 14px;
 }
 
 .profile-card {
-    padding: 35px;
-    background: white;
+    max-width: 650px;
+    padding: 40px;
+    background: #fff;
     border: 1px solid #eae6df;
     border-radius: 18px;
-    box-shadow: 0 8px 25px rgba(0, 0, 0, .03);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.04);
 }
 
 .profile-avatar-large {
-    width: 90px;
-    height: 90px;
+    width: 85px;
+    height: 85px;
     display: grid;
     place-items: center;
-    margin-bottom: 25px;
+    margin-bottom: 22px;
     border-radius: 50%;
     background: #252526;
     color: #d6b77f;
-    font-family: 'Playfair Display', serif;
-    font-size: 35px;
 }
 
 .profile-card h2 {
     font-family: 'Playfair Display', serif;
+    color: #242424;
     margin-bottom: 8px;
 }
 
-.profile-card p {
-    color: #858585;
+.profile-card .profile-subtitle {
+    color: #777;
+    font-size: 13px;
+    margin-bottom: 28px;
+}
+
+.profile-details {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.profile-detail {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 18px;
+    border: 1px solid #eae6df;
+    border-radius: 12px;
+    background: #fbf9f5;
+}
+
+.profile-detail-icon {
+    width: 43px;
+    height: 43px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    border-radius: 10px;
+    background: #eee5d5;
+    color: #987844;
+}
+
+.profile-detail span {
+    display: block;
+    color: #777 !important;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    margin-bottom: 7px;
+}
+
+.profile-detail h3 {
+    margin: 0;
+    color: #252526 !important;
+    font-size: 15px;
+    overflow-wrap: anywhere;
+}
+
+.profile-logout {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #efdada;
+    border-radius: 9px;
+    background: #fbefef;
+    color: #a34e4e;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.profile-logout:hover {
+    background: #f3dddd;
+}
+
+.profile-message,
+.profile-error {
+    padding: 18px;
+    border-radius: 10px;
     font-size: 14px;
 }
 
-.profile-card input {
-    width: 100%;
-    padding: 13px;
-    margin: 8px 0 18px;
-    border: 1px solid #e5dfd4;
-    border-radius: 9px;
-    outline: none;
-    font: inherit;
+.profile-message {
+    background: #fbf9f5;
+    color: #666;
 }
 
-.profile-card input:focus {
-    border-color: #c5a46d;
-}
-
-.profile-card button {
-    padding: 12px 22px;
-    border: none;
-    border-radius: 9px;
-    background: #252526;
-    color: #d6b77f;
-    font-weight: 600;
-    cursor: pointer;
-}
-
-.profile-card button:hover {
-    background: #3a352c;
+.profile-error {
+    background: #fbefef;
+    color: #a34e4e;
 }
 
 @media (max-width: 600px) {
     .profile-card {
-        padding: 22px;
+        padding: 24px 18px;
+    }
+    .profile-page-header h1 {
+        font-size: 29px;
     }
 }
 
@@ -1300,4 +1460,67 @@ li {
 
 .wardrobe-search input {
     color: #222222;
+}
+
+
+/* ===== ADD CLOTHING FORM TEXT VISIBILITY FIX ===== */
+
+
+/* Form labels */
+
+.wardrobe-form label,
+.add-clothing-form label {
+    color: #29243a !important;
+    font-weight: 600;
+    opacity: 1 !important;
+}
+
+
+/* Upload area */
+
+.image-upload,
+.upload-area,
+.image-upload-box {
+    background-color: #faf9ff;
+    border: 2px dashed #b49a68;
+    color: #29243a;
+}
+
+
+/* Upload instructions */
+
+.image-upload p,
+.upload-area p,
+.image-upload-box p {
+    color: #514765 !important;
+    opacity: 1 !important;
+}
+
+
+/* Upload helper text */
+
+.image-upload small,
+.upload-area small,
+.image-upload-box small {
+    color: #777080 !important;
+    opacity: 1 !important;
+}
+
+
+/* Input placeholders */
+
+.wardrobe-form input::placeholder,
+.add-clothing-form input::placeholder {
+    color: #77717e;
+    opacity: 1;
+}
+
+
+/* Input and select text */
+
+.wardrobe-form input,
+.wardrobe-form select,
+.add-clothing-form input,
+.add-clothing-form select {
+    color: #29243a;
 }

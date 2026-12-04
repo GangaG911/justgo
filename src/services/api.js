@@ -1,7 +1,4 @@
-const API_BASE_URL =
-    import.meta.env.VITE_API_URL ||
-    "https://justgo-backend-4q8q.onrender.com";
-
+const API_BASE_URL = "http://localhost:5000";
 export async function apiRequest(
     path, { method = "GET", body, token } = {}
 ) {

@@ -1,3 +1,4 @@
+/* global require */
 const express = require("express");
 const mongoose = require("mongoose");
 const multer = require("multer");
@@ -20,6 +21,7 @@ const upload = multer({
         fileSize: 5 * 1024 * 1024
     },
     fileFilter: (req, file, cb) => {
+        void req;
         const allowedTypes = [
             "image/jpeg",
             "image/png",
@@ -85,7 +87,8 @@ router.post("/", async(req, res) => {
             category,
             color,
             occasions: occasions || [],
-            season: season || "",
+            season: season || undefined,
+
             notes: notes || "",
             imageUrl: "",
             imagePublicId: ""

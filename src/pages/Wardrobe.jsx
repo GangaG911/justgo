@@ -5,49 +5,49 @@ import {
   Camera, Image as ImageIcon
 } from "lucide-react";
 
-const API_URL = "https://justgo-backend-4q8q.onrender.com/api/wardrobe";
+import { apiRequest } from "../services/api";
+import { useAuth } from "../context/AuthContext";
+
+const categories = [
+  { label: "Tops", value: "top" },
+  { label: "Bottoms", value: "bottom" },
+  { label: "Dresses", value: "dress" },
+  { label: "Outerwear", value: "outerwear" },
+  { label: "Shoes", value: "shoes" },
+  { label: "Accessories", value: "accessory" }
+];
 
 function Wardrobe() {
+  const { token } = useAuth();
+
   const [items, setItems] = useState([]);
   const [showForm, setShowForm] = useState(false);
   const [filter, setFilter] = useState("All");
   const [search, setSearch] = useState("");
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(Boolean(token));
 
   const [formData, setFormData] = useState({
     name: "",
-    category: "Tops",
+    category: "top",
     color: "Black",
     image: ""
   });
 
-  const categories = [
-    "All", "Tops", "Bottoms",
-    "Dresses", "Shoes", "Accessories"
-  ];
-
- 
-  // LOAD CLOTHES WHEN PAGE OPENS
+  // LOAD CLOTHES
   useEffect(() => {
     let isActive = true;
 
     const loadClothes = async () => {
       try {
-        const response = await fetch(API_URL);
-        const data = await response.json();
-
-        if (!response.ok) {
-          throw new Error(data.message || "Failed to load clothes");
-        }
+        const data = await apiRequest("/api/wardrobe", { token });
 
         if (isActive) {
-          setItems(data.clothes || []);
+          setItems(data.items || []);
         }
       } catch (error) {
         console.error("Fetch error:", error);
-
         if (isActive) {
-          console.error("Unable to load wardrobe.");
+          alert(error.message || "Unable to load wardrobe.");
         }
       } finally {
         if (isActive) {
@@ -56,15 +56,16 @@ function Wardrobe() {
       }
     };
 
-    loadClothes();
+    if (token) {
+      loadClothes();
+    }
 
     return () => {
       isActive = false;
     };
-  }, []);
+  }, [token]);
 
-
-  // IMAGE UPLOAD
+  // IMAGE PREVIEW
   const handleImage = (e) => {
     const file = e.target.files?.[0];
 
@@ -95,7 +96,7 @@ function Wardrobe() {
     e.target.value = "";
   };
 
-  // ADD CLOTHING TO MONGODB
+  // ADD CLOTHING
   const addItem = async (e) => {
     e.preventDefault();
 
@@ -104,32 +105,32 @@ function Wardrobe() {
       return;
     }
 
+    if (!token) {
+      alert("Please login again.");
+      return;
+    }
+
     try {
-      const response = await fetch(API_URL, {
+      const data = await apiRequest("/api/wardrobe", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify(formData)
+        token,
+        body: {
+          name: formData.name.trim(),
+          category: formData.category,
+          color: formData.color
+        }
       });
 
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || "Failed to add clothing");
-      }
-
-      setItems(prev => [data.clothing, ...prev]);
+      setItems(prev => [data.item, ...prev]);
 
       setFormData({
         name: "",
-        category: "Tops",
+        category: "top",
         color: "Black",
         image: ""
       });
 
       setShowForm(false);
-
       alert("Clothing added successfully!");
 
     } catch (error) {
@@ -138,7 +139,7 @@ function Wardrobe() {
     }
   };
 
-  // DELETE CLOTHING FROM MONGODB
+  // DELETE CLOTHING
   const deleteItem = async (id) => {
     const confirmDelete = window.confirm(
       "Are you sure you want to delete this clothing?"
@@ -146,20 +147,18 @@ function Wardrobe() {
 
     if (!confirmDelete) return;
 
+    if (!token) {
+      alert("Please login again.");
+      return;
+    }
+
     try {
-      const response = await fetch(`${API_URL}/${id}`, {
-        method: "DELETE"
+      await apiRequest(`/api/wardrobe/${id}`, {
+        method: "DELETE",
+        token
       });
 
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || "Failed to delete clothing");
-      }
-
-      setItems(prev =>
-        prev.filter(item => item._id !== id)
-      );
+      setItems(prev => prev.filter(item => item._id !== id));
 
       alert("Clothing deleted successfully!");
 
@@ -170,10 +169,15 @@ function Wardrobe() {
   };
 
   // SEARCH AND FILTER
-  const filteredItems = items.filter(item =>
-    (filter === "All" || item.category === filter) &&
-    item.name.toLowerCase().includes(search.toLowerCase())
-  );
+  const filteredItems = items.filter(item => {
+    const matchesFilter =
+      filter === "All" || item.category === filter;
+
+    const matchesSearch =
+      (item.name || "").toLowerCase().includes(search.toLowerCase());
+
+    return matchesFilter && matchesSearch;
+  });
 
   return (
     <div className="wardrobe-page">
@@ -201,9 +205,7 @@ function Wardrobe() {
 
         <div className="stat-card">
           <span>Categories</span>
-          <h2>
-            {new Set(items.map(i => i.category)).size}
-          </h2>
+          <h2>{new Set(items.map(i => i.category)).size}</h2>
         </div>
       </div>
 
@@ -217,13 +219,15 @@ function Wardrobe() {
       </div>
 
       <div className="category-filters">
-        {categories.map(category => (
+        {["All", ...categories.map(c => c.value)].map(category => (
           <button
             key={category}
             className={filter === category ? "active" : ""}
             onClick={() => setFilter(category)}
           >
-            {category}
+            {category === "All"
+              ? "All"
+              : categories.find(c => c.value === category)?.label}
           </button>
         ))}
       </div>
@@ -238,8 +242,11 @@ function Wardrobe() {
             {filteredItems.map(item => (
               <div className="clothing-card" key={item._id}>
                 <div className="clothing-image">
-                  {item.image ? (
-                    <img src={item.image} alt={item.name} />
+                  {(item.imageUrl || item.image) ? (
+                    <img
+                      src={item.imageUrl || item.image}
+                      alt={item.name}
+                    />
                   ) : (
                     <Shirt size={55} />
                   )}
@@ -247,7 +254,10 @@ function Wardrobe() {
 
                 <div className="clothing-info">
                   <h3>{item.name}</h3>
-                  <p>{item.category} · {item.color}</p>
+                  <p>
+                    {categories.find(c => c.value === item.category)?.label
+                      || item.category} · {item.color}
+                  </p>
 
                   <button
                     className="delete-clothing"
@@ -292,18 +302,12 @@ function Wardrobe() {
             <div className="image-upload-box">
               {formData.image ? (
                 <div className="image-preview">
-                  <img
-                    src={formData.image}
-                    alt="Clothing preview"
-                  />
+                  <img src={formData.image} alt="Clothing preview" />
 
                   <button
                     type="button"
                     onClick={() =>
-                      setFormData(prev => ({
-                        ...prev,
-                        image: ""
-                      }))
+                      setFormData(prev => ({ ...prev, image: "" }))
                     }
                   >
                     <X size={16} /> Remove photo
@@ -317,7 +321,6 @@ function Wardrobe() {
                   <div className="upload-actions">
                     <label className="upload-btn">
                       <ImageIcon size={16} /> Gallery
-
                       <input
                         type="file"
                         accept="image/*"
@@ -328,7 +331,6 @@ function Wardrobe() {
 
                     <label className="upload-btn">
                       <Camera size={16} /> Camera
-
                       <input
                         type="file"
                         accept="image/*"
@@ -369,9 +371,9 @@ function Wardrobe() {
                 }))
               }
             >
-              {categories.slice(1).map(c => (
-                <option key={c} value={c}>
-                  {c}
+              {categories.map(c => (
+                <option key={c.value} value={c.value}>
+                  {c.label}
                 </option>
               ))}
             </select>
